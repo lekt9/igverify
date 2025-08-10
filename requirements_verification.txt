@@ -1,0 +1,39 @@
+# Instagram Verification System Requirements
+
+# Core dependencies from existing requirements.txt
+instagrapi==1.16.30
+requests==2.32.4
+colorama==0.4.6
+
+# FastAPI and web server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+httpx==0.25.1
+
+# Database
+aiosqlite==0.19.0
+
+# Image processing for screenshot verification
+Pillow==10.1.0
+pytesseract==0.3.10
+
+# Security and validation
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+email-validator==2.1.0
+
+# Rate limiting and caching
+redis==5.0.1
+aiocache==0.12.2
+
+# Background tasks
+celery==5.3.4
+
+# Development and testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.1
+
+# Documentation
+pydantic==2.5.0
