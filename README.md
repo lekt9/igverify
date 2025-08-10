@@ -53,18 +53,59 @@ python app_backend.py
 # Install and start React frontend
 cd app_verification/frontend
 npm install
-npm run dev  # Runs on http://localhost:5173
+npm run dev  # Runs on http://localhost:5173 (or next available port)
+```
+
+## 🚀 Quick Start
+
+After installation, you'll have 3 servers running:
+- **Verification API**: http://localhost:8000 (Instagram verification backend)
+- **App Backend**: http://localhost:8003 (User management API)  
+- **Frontend**: http://localhost:5173 (React web interface)
+
+### Testing the Full System
+1. **Open frontend**: Navigate to http://localhost:5173
+2. **Create account**: Sign up with email/password
+3. **Link Instagram**: Click "Link Account" and enter your Instagram username
+4. **Get verification token**: System generates a unique code (e.g., "ABC123")
+5. **Add to Instagram bio**: Temporarily add the token to your Instagram bio
+6. **Auto-verification**: System automatically detects the token within 10 seconds
+7. **Success**: Account is verified and token can be removed from bio
+
+### Manual Testing via API
+```bash
+# Start verification
+curl -X POST http://localhost:8000/api/v1/verify/start \
+  -H "Content-Type: application/json" \
+  -d '{"username": "your_instagram_username", "method": "bio"}'
+
+# Check status (replace with actual verification_id)
+curl -X POST http://localhost:8000/api/v1/verify/check \
+  -H "Content-Type: application/json" \
+  -d '{"verification_id": "abc123def456"}'
 ```
 
 ## 🔧 Configuration
 
-### Instagram Session Setup
-1. Log into Instagram in your browser
-2. Extract cookies from network requests
-3. Update `session.json` with your session data
-4. The system will use these cookies for Instagram API access
+### Instagram Session Setup (Required)
+1. **Log into Instagram** in your browser (Chrome/Firefox)
+2. **Open Developer Tools** → Network tab
+3. **Make any Instagram request** (refresh page)
+4. **Find API request** and copy cookies from headers
+5. **Create session.json** with your cookies:
+```json
+{
+  "cookies": {
+    "csrftoken": "your-csrf-token",
+    "sessionid": "your-session-id",
+    "ds_user_id": "your-user-id"
+  },
+  "user_id": "your-user-id",
+  "username": "your-username"
+}
+```
 
-### Environment Variables
+### Environment Variables (Optional)
 ```bash
 INSTAGRAM_SESSION_FILE=session.json  # Path to session file
 JWT_SECRET_KEY=your-secret-key       # JWT token secret
@@ -164,10 +205,43 @@ POST /api/instagram/link  # Link Instagram account
 ## 🐛 Troubleshooting
 
 ### Common Issues
-1. **"login_required" errors** → Update Instagram session cookies
-2. **Auto-polling not working** → Check verification API logs
-3. **Frontend not loading** → Ensure all servers are running
-4. **Token not detected** → Verify Instagram scraping is working
+
+#### 1. "login_required" errors
+- **Problem**: Instagram session expired or invalid
+- **Solution**: Update your `session.json` with fresh cookies from browser
+- **Steps**: Open Instagram → Dev Tools → Network → Copy fresh cookies
+
+#### 2. Auto-polling not working  
+- **Problem**: Background verification task not running
+- **Solution**: Check verification API logs for errors
+- **Debug**: Look for "Auto-polling task started" message in logs
+
+#### 3. Frontend not loading
+- **Problem**: React development server not running
+- **Solution**: Ensure all 3 servers are running:
+  ```bash
+  # Terminal 1: Verification API
+  python verification_api.py
+  
+  # Terminal 2: App Backend  
+  cd app_verification && python app_backend.py
+  
+  # Terminal 3: Frontend
+  cd app_verification/frontend && npm run dev
+  ```
+
+#### 4. Token not detected
+- **Problem**: Instagram scraping not working
+- **Solution**: Verify Instagram endpoint is accessible
+- **Test**: Run `python test_session.py` to check Instagram connectivity
+
+#### 5. CORS errors in browser
+- **Problem**: Frontend can't connect to backend
+- **Solution**: Check that backends are running on correct ports (8000, 8003)
+
+#### 6. Database errors
+- **Problem**: SQLite database locked or corrupted
+- **Solution**: Delete `*.db` files and restart servers (will recreate)
 
 ### Debug Mode
 ```bash
